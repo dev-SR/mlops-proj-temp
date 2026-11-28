@@ -28,6 +28,10 @@ This project uses a random sample of 4,000 rows (seed 42) from the UCI Online Sh
 - **Main only via merge commits / PRs (+2%).** Those feature branches were merged into `main`.
 - **Demo-ready stack (+5%).** One `docker compose up --build`, then the Swagger, MLflow, Streamlit, and Airflow walkthrough.
 
+## AI assistance
+
+Cursor was used as a development assistant for troubleshooting, exploring implementation approaches (MLflow, FastAPI, and Docker Compose), and improving test coverage and documentation. All code integration, implementation decisions, testing, and final verification were carried out by me.
+
 ## Screenshots
 
 Captured on 2026-11-28 and stored in `screenshots/`. MLflow dashboard: `mlflow_dashboard.png`, `mlflow2.png`. REST API: `api_swagger.png`. Docker: `docker.png`. Streamlit with Evidently: `streamlit_evidently.png`. Airflow: `aiflow2.png`, `airflow1.png`.

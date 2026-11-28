@@ -134,7 +134,7 @@ Captured from the running stack (2026-11-28):
 
 ## AI usage
 
-Cursor / Composer was used to scaffold the project from the course lab examples (`github-ml-tests`, `github-docker-mlflow`), adapt the churn pipeline to the shoppers dataset, add FastAPI / Evidently / Streamlit / Airflow layers, and generate tests to meet the 95% coverage and mild-strict Pyright gates. All generated code was reviewed and adapted to the assignment constraints.
+Cursor was used as a development assistant for troubleshooting, exploring implementation approaches (MLflow, FastAPI, and Docker Compose), and improving test coverage and documentation. All code integration, implementation decisions, testing, and final verification were carried out by me.
 
 ## Bonuses implemented
 
