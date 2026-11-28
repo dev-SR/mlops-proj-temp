@@ -2,7 +2,7 @@
 
 **Name:** Sharukh Rahman · **Neptun:** L6HXIR · **Date:** 2026-11-28
 
-**Repository:** https://github.com/dev-SR/mlops-proj-temp (public)
+**Repository:** [https://github.com/dev-SR/mlops-proj-temp](https://github.com/dev-SR/mlops-proj-temp) (public)
 
 This project uses a random sample of 4,000 rows (seed 42) from the UCI Online Shoppers Purchasing Intention dataset (CC BY 4.0). The task is binary classification of the target `Revenue`. This ZIP contains the preprocessed files `train.csv` and `valid.csv`.
 
