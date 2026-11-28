@@ -55,3 +55,11 @@ Thumbs.db
 # --- DVC local remotes --------------------------------------------------
 .dvc/tmp
 .dvc/cache
+
+# demo decks are local only; not part of the repo
+docs/L6HXIR_demo_presentation.pptx
+docs/L6HXIR_demo_slides.pdf
+docs/demo_slides.md
+
+# local generators; not part of the repo
+scripts/

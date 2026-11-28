@@ -12,7 +12,7 @@ Use this while demos / screenshots / Moodle packaging. Mark items when verified 
 | 4 | MLflow model registry | Registered model `shoppers` after train | [ ] |
 | 5 | REST `train` + `predict` endpoints | http://localhost:8000/docs | [ ] |
 | 6 | Tests for API / pipeline | `pytest -v` | [ ] |
-| 7 | Screenshot of API test (Swagger/Postman/Python) | `screenshots/api_swagger.png` | [ ] |
+| 7 | Screenshot of API test (Swagger/Postman/Python) | `screenshots/api_swagger.png` | [x] |
 | 8 | MLflow artifacts for **train** and **predict** | Artifacts on train run + predict batch JSON | [ ] |
 | 9 | Log requests + predictions for Evidently | `logs/predictions.jsonl` after `POST /predict` | [ ] |
 
@@ -20,7 +20,7 @@ Use this while demos / screenshots / Moodle packaging. Mark items when verified 
 
 | # | Requirement | Where / how | Status |
 |---|-------------|-------------|--------|
-| 10 | Git repository | GitHub remote; grant `github@deirf.hu` | [ ] |
+| 10 | Git repository | Public: https://github.com/dev-SR/mlops-proj-temp | [x] |
 | 11 | DVC for dataset | `data/raw/shoppers.csv.dvc` | [ ] |
 | 12 | GitHub Actions: tests | `.github/workflows/ci.yaml` | [ ] |
 | 13 | GitHub Actions: coverage ≥95% | CI `coverage report --fail-under=95` | [ ] |
@@ -51,20 +51,23 @@ Use this while demos / screenshots / Moodle packaging. Mark items when verified 
 
 | # | Shot | Path | Status |
 |---|------|------|--------|
-| 31 | MLflow dashboard | `screenshots/mlflow_dashboard.png` | [ ] |
-| 32 | REST API in operation | `screenshots/api_swagger.png` | [ ] |
-| 33 | Docker containers | `screenshots/docker_ps.png` | [ ] |
-| 34 | Streamlit + Evidently | `screenshots/streamlit_evidently.png` | [ ] |
-| 35 | Airflow UI | `screenshots/airflow_dashboard.png` | [ ] |
+| 31 | MLflow runs | `screenshots/mlflow_dashboard.png` | [x] |
+| 31b | MLflow metrics | `screenshots/mlflow2.png` | [x] |
+| 32 | REST API in operation | `screenshots/api_swagger.png` | [x] |
+| 33 | Docker containers | `screenshots/docker.png` | [x] |
+| 33b | MinIO artifact store | `screenshots/minio.png` | [x] |
+| 34 | Streamlit + Evidently | `screenshots/streamlit_evidently.png` | [x] |
+| 35 | Airflow DAG list | `screenshots/aiflow2.png` | [x] |
+| 35b | Airflow `shoppers_drift` | `screenshots/airflow1.png` | [x] |
 
 ## Moodle submission
 
 | # | Item | Status |
 |---|------|--------|
-| 36 | Preprocessed dataset in ZIP | [ ] (files exist under `data/processed/`; pack later) |
+| 36 | Preprocessed dataset in ZIP | [x] `train.csv` + `valid.csv` inside `L6HXIR.zip` |
 | 37 | One-page PDF (name, Neptun, screenshot paths, repo URL, notes) | [x] `docs/L6HXIR_submission.pdf` |
-| 38 | ZIP named `L6HXIR.zip` | [ ] (intentionally not packed yet) |
-| 39 | Extra: live demo (+5%) | [x] slides + `docs/DEMO.md` (live delivery pending) |
+| 38 | ZIP named `L6HXIR.zip` | [x] `../L6HXIR.zip` |
+| 39 | Extra: live demo (+5%) | [ ] `docs/DEMO.md` (live delivery still pending) |
 
 ---
 

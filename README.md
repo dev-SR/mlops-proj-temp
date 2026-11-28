@@ -4,19 +4,22 @@
 
 Binary classification on the [UCI Online Shoppers Purchasing Intention](https://archive.ics.uci.edu/dataset/468/online%20shoppers%20purchasing%20intention%20dataset) dataset (CC BY 4.0). A random sample of 4,000 rows (seed 42) predicts whether a session yields `Revenue`.
 
-## What this system does
+## What this project implements
 
-| Component | Role |
-|-----------|------|
-| **DVC** | Version raw data + `prepare → train → evaluate` pipeline |
-| **MLflow** | Experiment tracking, model registry, train/predict artifacts |
-| **FastAPI** | `POST /train`, `POST /predict`, `GET /health` (+ Swagger UI) |
-| **Evidently + Streamlit** | Drift report from logged predictions |
-| **Airflow** | Thin DAGs for retrain + drift |
-| **Docker Compose** | One-command start of the full stack |
-| **GitHub Actions** | Tests, ≥95% coverage, Flake8, mild-strict Pyright, GHCR image |
+The raw CSV is versioned with DVC. Preprocessing and training build a classifier for `Revenue`. A new model is promoted only when validation F1 meets the configured minimum, so a weaker model does not replace the current one.
 
-KPI absolute values are not graded; evaluate enforces a `min_f1` gate and only promotes to **Staging** when the gate passes.
+| Component | What was achieved |
+|-----------|-------------------|
+| **MLflow** | Experiment tracking, model registry, and artifacts for train and predict |
+| **REST API** | Tested `train` and `predict` endpoints; requests and predictions are logged for Evidently |
+| **Docker Compose** | The full system starts with one `docker compose up --build` |
+| **Evidently and Streamlit** | Streamlit shows an Evidently drift report from the prediction log |
+| **Git and checks** | Public GitHub repo, pre-commit hooks, GitHub Actions for tests, coverage of at least 95%, and the Docker image. PEP 8 (Flake8, line length 120), type hints, and exact pins in `requirements.txt`. Business logic is in `src/` |
+| **Airflow (extra, +5%)** | DAGs `shoppers_retrain` and `shoppers_drift` |
+| **Pyright (extra, +5%)** | Mild-strict mode in `pyproject.toml`, applied to `src/` |
+| **Feature branches (extra, +2%)** | History kept, including `feat/mlflow-registry`, `feat/fastapi-train-predict`, `feat/docker-compose-full`, `feat/airflow-dag` |
+| **Merge into main (extra, +2%)** | Those feature branches were merged into `main` |
+| **Demo (extra, +5%)** | `docker compose up --build`, then Swagger, MLflow, Streamlit, and Airflow |
 
 ## Quick start
 
@@ -46,16 +49,13 @@ docker compose up --build
 
 Full requirement matrix: [`docs/REQUIREMENTS_CHECKLIST.md`](docs/REQUIREMENTS_CHECKLIST.md).
 
-Moodle / demo pack (no ZIP yet):
+Submission docs:
 
 | Doc | Path |
 |-----|------|
 | One-page submission PDF | [`docs/L6HXIR_submission.pdf`](docs/L6HXIR_submission.pdf) |
-| Demo slides (PPTX) | [`docs/L6HXIR_demo_presentation.pptx`](docs/L6HXIR_demo_presentation.pptx) |
-| Demo slides (PDF) | [`docs/L6HXIR_demo_slides.pdf`](docs/L6HXIR_demo_slides.pdf) |
-| Demo speaker notes | [`docs/DEMO.md`](docs/DEMO.md) |
-| Packaging checklist | [`docs/SUBMISSION.md`](docs/SUBMISSION.md) |
-| MLflow from scratch (concepts + this repo) | [`docs/MLFLOW_FROM_SCRATCH.md`](docs/MLFLOW_FROM_SCRATCH.md) |
+| One-pager source | [`docs/submission_one_pager.md`](docs/submission_one_pager.md) |
+| Live demo notes | [`docs/DEMO.md`](docs/DEMO.md) |
 
 ### Example API calls
 
@@ -119,15 +119,18 @@ data/raw/         # DVC-tracked CSV
 
 ## Screenshots
 
-Place evidence under `screenshots/`:
+Captured from the running stack (2026-11-28):
 
 | File | Content |
 |------|---------|
-| `screenshots/mlflow_dashboard.png` | MLflow UI with runs |
+| `screenshots/mlflow_dashboard.png` | MLflow runs (`shoppers` v1–v3) |
+| `screenshots/mlflow2.png` | MLflow metric charts |
 | `screenshots/api_swagger.png` | Swagger train/predict |
-| `screenshots/docker_ps.png` | `docker compose ps` / running containers |
+| `screenshots/docker.png` | Docker Desktop container list |
+| `screenshots/minio.png` | MinIO `mlflow` bucket |
 | `screenshots/streamlit_evidently.png` | Streamlit with Evidently report |
-| `screenshots/airflow_dashboard.png` | Airflow DAGs UI |
+| `screenshots/aiflow2.png` | Airflow DAG list (`shoppers_drift`, `shoppers_retrain`) |
+| `screenshots/airflow1.png` | Airflow `shoppers_drift` run detail |
 
 ## AI usage
 
@@ -135,11 +138,11 @@ Cursor / Composer was used to scaffold the project from the course lab examples 
 
 ## Bonuses implemented
 
-- Airflow (+5%)
-- Pyright mild-strict mode (+5%)
-- Feature branches with preserved history (+2%)
-- Main only via merge commits / PRs (+2%)
-- Demo-ready stack (compose up walkthrough) (+5%)
+- Airflow (+5%): DAGs `shoppers_retrain` and `shoppers_drift` call the API.
+- Pyright mild-strict mode (+5%): the course configuration in `pyproject.toml`, applied to `src/`.
+- Feature branches with preserved history (+2%): `feat/mlflow-registry`, `feat/fastapi-train-predict`, `feat/docker-compose-full`, `feat/airflow-dag`, and others.
+- Main only via merge commits / PRs (+2%): those feature branches were merged into `main`.
+- Demo-ready stack (compose up walkthrough) (+5%): `docker compose up --build`, then Swagger, MLflow, Streamlit, and Airflow. Notes are in `docs/DEMO.md`.
 
 ## Licence / data
 

@@ -1,6 +1,6 @@
 # Live demo guide (+5%) — L6HXIR
 
-Use with `docs/L6HXIR_demo_presentation.pptx` (or `L6HXIR_demo_slides.pdf`).
+Speaker notes for the live walkthrough. Slide decks are not part of this repository.
 
 ## Before you start (~5 min)
 
@@ -22,25 +22,26 @@ Wait until API health is OK: `curl -s http://localhost:8000/health`
 
 ## Script (≈8–10 minutes)
 
-1. **Slide: Problem** — Revenue classification; UCI licence; 4k sample.
-2. **Slide: Architecture** — point at Compose services; logic in `src/shoppers/`.
+1. **Problem** — Revenue classification; UCI licence; 4k sample.
+2. **Architecture** — point at Compose services; logic in `src/shoppers/`.
 3. **Live:** Swagger → `POST /train` → show `metrics`, `run_id`, `model_path`.
 4. **Live:** `POST /predict` with one instance → show response + mention `logs/predictions.jsonl`.
 5. **Live:** MLflow → experiment run (params/metrics/artifacts) + registered model / Staging if gate passed.
 6. **Live:** Streamlit → Generate report (or `POST /drift`) → show Evidently HTML.
 7. **Live:** Airflow → unpause `shoppers_retrain` / `shoppers_drift` → trigger one DAG → success in logs.
-8. **Slide: Quality** — coverage ≥95%, CI, DVC, bonuses.
+8. **Quality** — coverage ≥95%, CI, DVC, bonuses.
 9. **Q&A**
 
-## Capture screenshots after demo
+## Screenshots already captured
 
-Save under `screenshots/` (replace placeholders):
-
-- `mlflow_dashboard.png`
-- `api_swagger.png`
-- `docker_ps.png` (`docker compose ps`)
-- `streamlit_evidently.png`
-- `airflow_dashboard.png`
+- `mlflow_dashboard.png` — MLflow runs
+- `mlflow2.png` — MLflow metric charts
+- `api_swagger.png` — Swagger
+- `docker.png` — Docker Desktop containers
+- `minio.png` — MinIO `mlflow` bucket
+- `streamlit_evidently.png` — Streamlit + Evidently
+- `aiflow2.png` — Airflow DAG list
+- `airflow1.png` — `shoppers_drift` detail
 
 ## If something looks empty
 
