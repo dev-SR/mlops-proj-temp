@@ -80,6 +80,8 @@ def build_drift_report(
         if col in cur.columns:
             cur = cur.assign(**{col: cur[col].astype(str)})
 
+    # include_tests=True: Evidently marks columns with p_value < threshold as failed tests.
+    # That means "drift detected", not that the API/app crashed.
     report = Report([DataDriftPreset()], include_tests=True)
     snapshot = report.run(reference_data=ref, current_data=cur)
 

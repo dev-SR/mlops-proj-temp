@@ -105,3 +105,27 @@ def test_git_helpers_dirty(tmp_project: Path, monkeypatch: pytest.MonkeyPatch) -
 def test_dvc_data_hash_bad_lock(tmp_project: Path) -> None:
     config.DVC_LOCK_PATH.write_text("- not a mapping\n", encoding="utf-8")
     assert config.dvc_data_hash() == "unknown"
+
+
+def test_dvc_data_hash_edge_shapes(tmp_project: Path) -> None:
+    # stages not a mapping
+    config.DVC_LOCK_PATH.write_text(yaml.safe_dump({"stages": []}), encoding="utf-8")
+    assert config.dvc_data_hash() == "unknown"
+    # prepare stage not a mapping
+    config.DVC_LOCK_PATH.write_text(
+        yaml.safe_dump({"stages": {"prepare": []}}), encoding="utf-8"
+    )
+    assert config.dvc_data_hash() == "unknown"
+    # deps not a list
+    config.DVC_LOCK_PATH.write_text(
+        yaml.safe_dump({"stages": {"prepare": {"deps": {}}}}), encoding="utf-8"
+    )
+    assert config.dvc_data_hash() == "unknown"
+    # no matching dep suffix
+    config.DVC_LOCK_PATH.write_text(
+        yaml.safe_dump(
+            {"stages": {"prepare": {"deps": [{"path": "other.csv", "md5": "x"}]}}}
+        ),
+        encoding="utf-8",
+    )
+    assert config.dvc_data_hash() == "unknown"

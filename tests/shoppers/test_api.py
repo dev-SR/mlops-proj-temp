@@ -126,3 +126,74 @@ def test_predict_mlflow_log_failure_still_returns(
     monkeypatch.setattr(api.mlflow, "start_run", _boom)
     resp = client.post("/predict", json={"instances": [_sample_instance()]})
     assert resp.status_code == 200
+
+
+def test_drift_endpoint_seeds_and_reports(client: TestClient, tmp_project: Path) -> None:
+    assert client.post("/train").status_code == 200
+    if config.PREDICTION_LOG_PATH.exists():
+        config.PREDICTION_LOG_PATH.unlink()
+    resp = client.post("/drift?seed_if_empty=true")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["status"] == "ok"
+    assert Path(body["report_path"]).exists()
+    assert config.PREDICTION_LOG_PATH.exists()
+
+
+def test_drift_endpoint_reseed(client: TestClient, tmp_project: Path) -> None:
+    assert client.post("/train").status_code == 200
+    config.ensure_dirs(config.LOGS_DIR)
+    config.PREDICTION_LOG_PATH.write_text("{}\n", encoding="utf-8")
+    resp = client.post("/drift?reseed=true&seed_if_empty=true")
+    assert resp.status_code == 200, resp.text
+
+
+def test_drift_endpoint_missing_valid(client: TestClient, tmp_project: Path) -> None:
+    assert client.post("/train").status_code == 200
+    if config.PREDICTION_LOG_PATH.exists():
+        config.PREDICTION_LOG_PATH.unlink()
+    config.VALID_CSV.unlink()
+    resp = client.post("/drift?seed_if_empty=true")
+    assert resp.status_code == 404
+
+
+def test_drift_endpoint_generic_failure(
+    client: TestClient, tmp_project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert client.post("/train").status_code == 200
+
+    def _boom(*_a: object, **_k: object) -> Path:
+        raise RuntimeError("evidently down")
+
+    monkeypatch.setattr(api.drift, "build_drift_report", _boom)
+    resp = client.post("/drift?seed_if_empty=false")
+    assert resp.status_code == 500
+
+
+def test_seed_predictions_without_slice_column(
+    client: TestClient, tmp_project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert client.post("/train").status_code == 200
+    params = config.load_params()
+    params["evaluate"]["slice_column"] = "MissingCol"
+    monkeypatch.setattr(config, "load_params", lambda: params)
+    if config.PREDICTION_LOG_PATH.exists():
+        config.PREDICTION_LOG_PATH.unlink()
+    api._seed_predictions_from_valid(n=20)
+    assert config.PREDICTION_LOG_PATH.exists()
+
+
+def test_train_skips_metrics_artifact_when_missing(
+    client: TestClient, tmp_project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real_evaluate = api.evaluate.main
+
+    def _evaluate_then_drop() -> dict[str, float]:
+        metrics = real_evaluate()
+        if config.METRICS_PATH.exists():
+            config.METRICS_PATH.unlink()
+        return metrics
+
+    monkeypatch.setattr(api.evaluate, "main", _evaluate_then_drop)
+    resp = client.post("/train")
+    assert resp.status_code == 200

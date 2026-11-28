@@ -123,7 +123,10 @@ services:
         condition: service_healthy
       create-buckets:
         condition: service_completed_successfully
-    environment: *x-env
+    environment:
+      <<: *x-env
+      # Allow container DNS name Host header (fixes MLflow 403 DNS rebinding)
+      MLFLOW_SERVER_ALLOWED_HOSTS: "*"
     command: >
       mlflow server
       --host 0.0.0.0
@@ -131,6 +134,7 @@ services:
       --backend-store-uri postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-mlflow}
       --artifacts-destination s3://${MLFLOW_BUCKET}
       --serve-artifacts
+      --allowed-hosts "*"
     ports:
       - "${MLFLOW_PORT:-5500}:5000"
     healthcheck:
@@ -153,6 +157,8 @@ services:
     ports:
       - "${API_PORT:-8000}:8000"
     volumes:
+      - ./src:/app/src
+      - ./app:/app/app
       - ./data:/app/data
       - ./models:/app/models
       - ./metrics:/app/metrics
@@ -181,6 +187,8 @@ services:
     ports:
       - "${STREAMLIT_PORT:-8501}:8501"
     volumes:
+      - ./src:/app/src
+      - ./app:/app/app
       - ./data:/app/data
       - ./models:/app/models
       - ./metrics:/app/metrics
@@ -213,6 +221,10 @@ services:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      # Hypothesis A: shared secret_key required for webserver↔scheduler log fetch
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW__WEBSERVER__SECRET_KEY:-shoppers-mlops-shared-secret-key}
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW__CORE__FERNET_KEY:-}
+      SHOPPERS_API_URL: http://api:8000
       SHOPPERS_LOGS_DIR: /opt/airflow/logs_shoppers
       SHOPPERS_REPORTS_DIR: /opt/airflow/reports
       _AIRFLOW_WWW_USER_USERNAME: ${_AIRFLOW_WWW_USER_USERNAME:-airflow}
@@ -244,7 +256,9 @@ services:
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW__WEBSERVER__SECRET_KEY:-shoppers-mlops-shared-secret-key}
       PYTHONPATH: /opt/airflow
+      SHOPPERS_API_URL: http://api:8000
       SHOPPERS_LOGS_DIR: /opt/airflow/logs_shoppers
       SHOPPERS_REPORTS_DIR: /opt/airflow/reports
     volumes:
@@ -278,7 +292,9 @@ services:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/airflow
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW__WEBSERVER__SECRET_KEY:-shoppers-mlops-shared-secret-key}
       PYTHONPATH: /opt/airflow
+      SHOPPERS_API_URL: http://api:8000
       SHOPPERS_LOGS_DIR: /opt/airflow/logs_shoppers
       SHOPPERS_REPORTS_DIR: /opt/airflow/reports
     volumes:
@@ -293,6 +309,8 @@ services:
     depends_on:
       airflow-init:
         condition: service_completed_successfully
+      api:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

@@ -16,12 +16,13 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 from sklearn.pipeline import Pipeline
 
-from src.shoppers import config, evaluate, prepare, train
+from src.shoppers import config, drift, evaluate, prepare, train
 from src.shoppers.schemas import (
     HealthResponse,
     PredictRequest,
     PredictInstanceResult,
     PredictResponse,
+    ShopperFeatures,
     TrainResponse,
 )
 
@@ -160,6 +161,62 @@ def predict_endpoint(body: PredictRequest) -> PredictResponse:
         log.warning("MLflow predict artifact logging failed: %s", exc)
 
     return PredictResponse(predictions=results, model_uri=_model_uri, run_id=run_id)
+
+
+@app.post("/drift")
+def drift_endpoint(seed_if_empty: bool = True, reseed: bool = False) -> dict[str, Any]:
+    """Build Evidently drift report. Optionally score stratified valid rows first."""
+    try:
+        if reseed and config.PREDICTION_LOG_PATH.exists():
+            config.PREDICTION_LOG_PATH.unlink()
+        if seed_if_empty and not config.PREDICTION_LOG_PATH.exists():
+            _seed_predictions_from_valid(n=100)
+        report_path = drift.build_drift_report()
+        return {"status": "ok", "report_path": str(report_path)}
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001
+        log.exception("Drift report failed")
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+def _seed_predictions_from_valid(n: int = 100) -> None:
+    """Score a stratified sample of validation rows (avoids fake categorical drift)."""
+    if not config.VALID_CSV.exists():
+        raise FileNotFoundError(
+            f"{config.VALID_CSV} missing. Call POST /train before /drift."
+        )
+    params = config.load_params()
+    target = str(params["prepare"]["target"])
+    slice_col = str(params["evaluate"].get("slice_column", "VisitorType"))
+    valid = pd.read_csv(config.VALID_CSV)
+    sample_n = min(n, len(valid))
+    if slice_col in valid.columns and valid[slice_col].nunique() > 1:
+        # Proportional stratified sample by VisitorType (or configured slice column)
+        parts: list[pd.DataFrame] = []
+        counts = valid[slice_col].value_counts()
+        allocated = 0
+        items = list(counts.items())
+        for i, (key, count) in enumerate(items):
+            if i == len(items) - 1:
+                take = sample_n - allocated
+            else:
+                take = max(1, round(sample_n * (count / len(valid))))
+            take = min(take, int(count), sample_n - allocated)
+            group = valid.loc[valid[slice_col] == key]
+            parts.append(group.sample(n=take, random_state=42))
+            allocated += take
+            if allocated >= sample_n:
+                break
+        sampled = pd.concat(parts, ignore_index=True)
+    else:
+        sampled = valid.sample(n=sample_n, random_state=42)
+
+    features = sampled.drop(columns=[target], errors="ignore")
+    instances = [
+        ShopperFeatures.model_validate(row) for row in features.to_dict(orient="records")
+    ]
+    predict_endpoint(PredictRequest(instances=instances))
 
 
 def create_app() -> FastAPI:

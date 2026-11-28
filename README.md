@@ -37,16 +37,39 @@ docker compose up --build
 | Airflow | http://localhost:8080 (airflow / airflow) |
 | MinIO console | http://localhost:9001 |
 
+**UIs stay empty until you generate data.** Order:
+
+1. `POST /train` (Swagger) — fills MLflow + `models/`
+2. `POST /predict` — fills `logs/predictions.jsonl` (needed for Evidently)
+3. Streamlit → Generate report, or `POST /drift` (auto-seeds predicts if log empty)
+4. Airflow → unpause + trigger `shoppers_retrain` / `shoppers_drift` (DAGs call the API)
+
+Full requirement matrix: [`docs/REQUIREMENTS_CHECKLIST.md`](docs/REQUIREMENTS_CHECKLIST.md).
+
+Moodle / demo pack (no ZIP yet):
+
+| Doc | Path |
+|-----|------|
+| One-page submission PDF | [`docs/L6HXIR_submission.pdf`](docs/L6HXIR_submission.pdf) |
+| Demo slides (PPTX) | [`docs/L6HXIR_demo_presentation.pptx`](docs/L6HXIR_demo_presentation.pptx) |
+| Demo slides (PDF) | [`docs/L6HXIR_demo_slides.pdf`](docs/L6HXIR_demo_slides.pdf) |
+| Demo speaker notes | [`docs/DEMO.md`](docs/DEMO.md) |
+| Packaging checklist | [`docs/SUBMISSION.md`](docs/SUBMISSION.md) |
+| MLflow from scratch (concepts + this repo) | [`docs/MLFLOW_FROM_SCRATCH.md`](docs/MLFLOW_FROM_SCRATCH.md) |
+
 ### Example API calls
 
 ```bash
 # Train (prepare + train + evaluate)
 curl -X POST http://localhost:8000/train
 
-# Predict
+# Predict (creates prediction log for Evidently)
 curl -X POST http://localhost:8000/predict \
   -H 'Content-Type: application/json' \
   -d '{"instances":[{"Administrative":1,"Administrative_Duration":10.0,"Informational":0,"Informational_Duration":0.0,"ProductRelated":20,"ProductRelated_Duration":200.0,"BounceRates":0.01,"ExitRates":0.02,"PageValues":5.0,"SpecialDay":0.0,"Month":"Nov","OperatingSystems":1,"Browser":1,"Region":1,"TrafficType":1,"VisitorType":"Returning_Visitor","Weekend":false}]}'
+
+# Drift report (seeds sample predicts if log still empty)
+curl -X POST 'http://localhost:8000/drift?seed_if_empty=true'
 ```
 
 ## Local development (without Compose)
